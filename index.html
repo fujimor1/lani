@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shawn Mendes — There's Nothing Holdin' Me Back</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:ital,wght@0,300;0,400;1,300&family=Fragment+Mono:ital@0;1&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #cec8bf;
+      background-image:
+        radial-gradient(ellipse at 30% 60%, rgba(185, 178, 165, 0.9) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 20%, rgba(210, 205, 195, 0.7) 0%, transparent 50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      padding: 40px 20px;
+    }
+
+    /* ── FLIP ── */
+    .card {
+      transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-origin: center center;
+    }
+
+    .card.flip-out {
+      transform: rotateY(90deg);
+    }
+
+    .card.flip-in {
+      transform: rotateY(0deg);
+    }
+
+    /* ── CARD ── */
+    .card {
+      width: 230px;
+      background: #121212;
+      border-radius: 14px;
+      box-shadow:
+        0 24px 50px rgba(0, 0, 0, 0.42),
+        0 6px 16px rgba(0, 0, 0, 0.28),
+        0 0 0 0.5px rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    /* ════════════════
+   VISTA A: PLAYER
+════════════════ */
+    #view-player {
+      display: flex;
+      flex-direction: column;
+      padding: 14px 14px 10px;
+    }
+
+    .cover-wrapper {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .cover-art {
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(ellipse 80% 70% at 25% 35%, #c0c0c0 0%, transparent 55%),
+        radial-gradient(ellipse 90% 90% at 75% 70%, #383838 0%, transparent 65%),
+        linear-gradient(150deg, #eee 0%, #1a1a1a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .cover-art svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.13;
+    }
+
+    .cover-text {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .ct-sub {
+      font-family: 'IBM Plex Mono', monospace;
+      font-style: italic;
+      font-weight: 300;
+      font-size: 9px;
+      color: rgba(90, 90, 90, 0.9);
+      letter-spacing: 0.06em;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .ct-main {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 0.18em;
+      color: #111;
+      display: block;
+    }
+
+    .ct-art {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 7px;
+      letter-spacing: 0.22em;
+      color: rgba(70, 70, 70, 0.8);
+      display: block;
+      margin-top: 3px;
+    }
+
+    .song-info {
+      padding: 9px 2px 4px;
+    }
+
+    .song-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .song-artist {
+      font-size: 8.5px;
+      color: #888;
+      margin-top: 1px;
+    }
+
+    .sp-progress {
+      padding: 6px 2px 2px;
+    }
+
+    .sp-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 6.5px;
+      color: #666;
+      margin-bottom: 3px;
+    }
+
+    .sp-track {
+      height: 2px;
+      background: #333;
+      border-radius: 1px;
+      position: relative;
+    }
+
+    .sp-fill {
+      height: 100%;
+      width: 40%;
+      background: #fff;
+      border-radius: 1px;
+    }
+
+    .sp-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #fff;
+      border-radius: 50%;
+      top: 50%;
+      transform: translateY(-50%);
+      left: calc(40% - 3px);
+    }
+
+    .sp-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px 4px;
+    }
+
+    .sp-icon {
+      color: #999;
+      cursor: pointer;
+      transition: color .15s;
+      line-height: 0;
+    }
+
+    .sp-icon:hover {
+      color: #fff;
+    }
+
+    .sp-play {
+      width: 32px;
+      height: 32px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform .15s, background .15s;
+      padding-left: 2px;
+    }
+
+    .sp-play:hover {
+      transform: scale(1.08);
+      background: #ddd;
+    }
+
+    .sp-footer {
+      border-top: 1px solid #1f1f1f;
+      padding: 8px 2px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sound-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 18px;
+    }
+
+    .sound-bars span {
+      display: block;
+      width: 2px;
+      background: #fff;
+      border-radius: 1px;
+      opacity: 0.45;
+      animation: bar-bounce var(--dur) ease-in-out infinite alternate;
+    }
+
+    .sound-bars span:nth-child(1)  { --dur: 0.60s; height: 6px;  animation-delay: 0.00s; }
+    .sound-bars span:nth-child(2)  { --dur: 0.40s; height: 14px; animation-delay: 0.10s; }
+    .sound-bars span:nth-child(3)  { --dur: 0.70s; height: 10px; animation-delay: 0.05s; }
+    .sound-bars span:nth-child(4)  { --dur: 0.50s; height: 18px; animation-delay: 0.15s; }
+    .sound-bars span:nth-child(5)  { --dur: 0.45s; height: 8px;  animation-delay: 0.08s; }
+    .sound-bars span:nth-child(6)  { --dur: 0.65s; height: 16px; animation-delay: 0.20s; }
+    .sound-bars span:nth-child(7)  { --dur: 0.50s; height: 11px; animation-delay: 0.12s; }
+    .sound-bars span:nth-child(8)  { --dur: 0.60s; height: 14px; animation-delay: 0.03s; }
+    .sound-bars span:nth-child(9)  { --dur: 0.40s; height: 7px;  animation-delay: 0.18s; }
+    .sound-bars span:nth-child(10) { --dur: 0.70s; height: 12px; animation-delay: 0.07s; }
+    .sound-bars span:nth-child(11) { --dur: 0.50s; height: 16px; animation-delay: 0.14s; }
+    .sound-bars span:nth-child(12) { --dur: 0.60s; height: 9px;  animation-delay: 0.09s; }
+    .sound-bars span:nth-child(13) { --dur: 0.45s; height: 13px; animation-delay: 0.16s; }
+    .sound-bars span:nth-child(14) { --dur: 0.65s; height: 18px; animation-delay: 0.04s; }
+    .sound-bars span:nth-child(15) { --dur: 0.50s; height: 8px;  animation-delay: 0.11s; }
+    .sound-bars span:nth-child(16) { --dur: 0.60s; height: 15px; animation-delay: 0.19s; }
+    .sound-bars span:nth-child(17) { --dur: 0.40s; height: 10px; animation-delay: 0.06s; }
+    .sound-bars span:nth-child(18) { --dur: 0.70s; height: 14px; animation-delay: 0.13s; }
+    .sound-bars span:nth-child(19) { --dur: 0.50s; height: 6px;  animation-delay: 0.17s; }
+    .sound-bars span:nth-child(20) { --dur: 0.55s; height: 12px; animation-delay: 0.02s; }
+
+    @keyframes bar-bounce {
+      from { transform: scaleY(0.3); }
+      to   { transform: scaleY(1); }
+    }
+
+    /* ════════════════
+   VISTA B: LETRA
+════════════════ */
+    #view-lyric {
+      display: none;
+      flex-direction: column;
+    }
+
+    .popup-titlebar {
+      background: #1a1a1a;
+      border-bottom: 1px solid #252525;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pt-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 8px;
+      color: #888;
+      letter-spacing: 0.07em;
+    }
+
+    .pt-x {
+      width: 13px;
+      height: 13px;
+      border: 1px solid #333;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #555;
+      font-size: 8px;
+      line-height: 1;
+      transition: all .15s;
+      flex-shrink: 0;
+    }
+
+    .pt-x:hover {
+      border-color: #fff;
+      color: #fff;
+    }
+
+    .lyric-content {
+      padding: 20px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .lyric-img {
+      width: 130px;
+      height: 130px;
+      border-radius: 8px;
+      background:
+        radial-gradient(ellipse at 30% 30%, #c8c8c8 0%, transparent 55%),
+        radial-gradient(ellipse at 70% 70%, #444 0%, transparent 55%),
+        linear-gradient(135deg, #e0e0e0 0%, #1a1a1a 100%);
+      border: 0.5px solid #2e2e2e;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 18px;
+      flex-shrink: 0;
+    }
+
+    .lyric-img svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.2;
+    }
+
+    .verse-num {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.3);
+      letter-spacing: 0.12em;
+    }
+
+    .lyric-text {
+      font-family: 'Fragment Mono', monospace;
+      font-size: 11.5px;
+      font-style: italic;
+      font-weight: 300;
+      color: #ccc;
+      line-height: 1.6;
+      white-space: pre-line;
+      text-align: center;
+      min-height: 42px;
+      width: 130px;
+      margin-bottom: 16px;
+    }
+
+    .lyric-ok {
+      width: 130px;
+      padding: 10px 0;
+      background: #2a2a2a;
+      border: 1px solid #404040;
+      border-radius: 7px;
+      color: #ccc;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      cursor: pointer;
+      transition: all .15s;
+      text-align: center;
+    }
+
+    .lyric-ok:hover {
+      background: #333;
+      border-color: #666;
+      color: #fff;
+    }
+
+    .lyric-ok:active {
+      background: #1e1e1e;
+      transform: scale(0.97);
+    }
+
+    .lyric-footer {
+      padding: 0 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lyric-times {
+      display: flex;
+      justify-content: space-between;
+      width: 130px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 7px;
+      color: #3a3a3a;
+      letter-spacing: 0.1em;
+    }
+
+    .lyric-bar {
+      width: 130px;
+      height: 2px;
+      background: #2a2a2a;
+      border-radius: 1px;
+      overflow: hidden;
+    }
+
+    .lyric-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #888;
+      border-radius: 1px;
+      transition: width 0.5s linear;
+    }
+
+    /* ════════════════
+   VISTA C: FIN
+════════════════ */
+    #view-end {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 340px;
+      padding: 28px 20px;
+      text-align: center;
+    }
+
+    .end-line {
+      width: 22px;
+      height: 1px;
+      background: #2e2e2e;
+      margin: 0 auto 14px;
+    }
+
+    .end-t {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      letter-spacing: 0.18em;
+      color: #ddd;
+      margin-bottom: 4px;
+    }
+
+    .end-s {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 7px;
+      letter-spacing: 0.18em;
+      color: #3a3a3a;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .end-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .end-btn {
+      background: transparent;
+      border: 1px solid #2e2e2e;
+      color: #555;
+      font-size: 8px;
+      letter-spacing: 0.12em;
+      padding: 7px 14px;
+      cursor: pointer;
+      text-transform: uppercase;
+      font-family: 'IBM Plex Mono', monospace;
+      border-radius: 4px;
+      transition: all .15s;
+    }
+
+    .end-btn:hover {
+      border-color: #888;
+      color: #ddd;
+    }
+
+    .end-btn.p {
+      border-color: #555;
+      color: #aaa;
+    }
+
+    .end-btn.p:hover {
+      background: #2a2a2a;
+      color: #fff;
+      border-color: #888;
+    }
+  </style>
+</head>
+
+<body>
+  <audio id="song" src="musica.mp3"></audio>
+  <div style="perspective: 1000px;">
+    <div class="card" id="card">
+
+      <!-- ══ PLAYER ══ -->
+      <div id="view-player">
+        <div class="cover-wrapper">
+          <div class="cover-art" style="background: url('https://i.scdn.co/image/ab67616d0000b273ea3ef7697cfd5705b8f47521') center/cover no-repeat;">
+          </div>
+        </div>
+        <div class="song-info">
+          <div class="song-title">There's Nothing Holdin' Me Back</div>
+          <div class="song-artist">Shawn Mendes</div>
+        </div>
+        <div class="sp-progress">
+          <div class="sp-times"><span>0:00</span><span>3:42</span></div>
+          <div class="sp-track">
+            <div class="sp-fill"></div>
+            <div class="sp-dot"></div>
+          </div>
+        </div>
+        <div class="sp-controls">
+          <div class="sp-icon">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z" />
+            </svg>
+          </div>
+          <div class="sp-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+            </svg>
+          </div>
+          <div class="sp-play" onclick="showLyric()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="black">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </div>
+          <div class="sp-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+            </svg>
+          </div>
+          <div class="sp-icon">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" />
+            </svg>
+          </div>
+        </div>
+        <div class="sp-footer">
+          <div class="sound-bars">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ LETRA ══ -->
+      <div id="view-lyric">
+        <div class="popup-titlebar">
+          <span class="pt-label">Shawn Mendes — Me Back</span>
+          <div class="pt-x" onclick="showPlayer()">✕</div>
+        </div>
+        <div class="lyric-content">
+          <div class="lyric-img" style="background: url('https://i.pinimg.com/1200x/b4/4f/43/b44f431a569a51a2128704dc728ae71a.jpg') center/cover no-repeat;">
+            <span class="verse-num" id="verse-num">// 01</span>
+          </div>
+          <div class="lyric-text" id="lyric-text"></div>
+        </div>
+        <div class="lyric-footer">
+          <div class="lyric-times">
+            <span id="time-current">0:00</span>
+            <span id="time-total">0:00</span>
+          </div>
+          <div class="lyric-bar">
+            <div class="lyric-bar-fill" id="lyric-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ FIN ══ -->
+      <div id="view-end">
+        <div class="end-line"></div>
+        <div class="end-t">FIN</div>
+        <div class="end-s">Shawn Mendes — Me Back</div>
+        <div class="end-btns">
+          <button class="end-btn" onclick="showPlayer()">← volver</button>
+          <button class="end-btn p" onclick="restart()">repetir</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ── LETRA SINCRONIZADA ────────────────────────────────────
+    // Tiempos convertidos de [MM:SS.ms] a segundos
+    const LRC = [
+      { t: 8.21,   text: "I wanna follow where she goes" },
+      { t: 12.09,  text: "I think about her and she knows it" },
+      { t: 16.05,  text: "I wanna let her take control" },
+      { t: 19.83,  text: "'Cause every time that she gets close, yeah" },
+      { t: 23.42,  text: "She pulls me in enough\nto keep me guessin', hmm" },
+      { t: 31.44,  text: "And maybe I should stop\nand start confessin'" },
+      { t: 36.99,  text: "Confessin', yeah" },
+      { t: 39.64,  text: "Oh, I've been shakin'" },
+      { t: 41.18,  text: "I love it when you go crazy" },
+      { t: 42.94,  text: "You take all my inhibitions" },
+      { t: 45.14,  text: "Baby, there's nothing\nholdin' me back" },
+      { t: 47.69,  text: "You take me places that tear\nup my reputation" },
+      { t: 50.79,  text: "Manipulate my decisions" },
+      { t: 52.95,  text: "Baby, there's nothing\nholdin' me back" },
+      { t: 61.24,  text: "There's nothing holdin' me back" },
+      { t: 69.11,  text: "There's nothing holdin' me back" },
+      { t: 71.13,  text: "She says that she's never afraid" },
+      { t: 74.96,  text: "Just picture everybody naked" },
+      { t: 78.95,  text: "She really doesn't like to wait" },
+      { t: 83.05,  text: "Not really into hesitation" },
+      { t: 86.50,  text: "Pulls me in enough\nto keep me guessin', whoa-oh" },
+      { t: 94.36,  text: "And maybe I should stop\nand start confessin'" },
+      { t: 100.00, text: "Confessin', yeah" },
+      { t: 102.69, text: "Oh, I've been shakin'" },
+      { t: 103.96, text: "I love it when you go crazy" },
+      { t: 105.78, text: "You take all my inhibitions" },
+      { t: 108.17, text: "Baby, there's nothing\nholdin' me back" },
+      { t: 110.62, text: "You take me places that tear\nup my reputation" },
+      { t: 113.82, text: "Manipulate my decisions" },
+      { t: 116.07, text: "Baby, there's nothing\nholdin' me back" },
+      { t: 124.36, text: "There's nothing holdin' me back" },
+      { t: 133.14, text: "'Cause if we lost our minds\nand we took it way too far" },
+      { t: 137.17, text: "I know we'd be alright,\nI know we would be alright" },
+      { t: 141.11, text: "If you were by my side\nand we stumbled in the dark" },
+      { t: 145.16, text: "I know we'd be alright,\nI know we would be alright" },
+      { t: 149.08, text: "'Cause if we lost our minds\nand we took it way too far" },
+      { t: 153.06, text: "I know we'd be alright,\nI know we would be alright" },
+      { t: 156.95, text: "If you were by my side\nand we stumbled in the dark" },
+      { t: 160.83, text: "I know we'd be alright,\nwe would be alright" },
+      { t: 165.44, text: "Oh, I've been shakin'" },
+      { t: 166.80, text: "I love it when you go crazy" },
+      { t: 168.78, text: "You take all my inhibitions" },
+      { t: 170.94, text: "Baby, there's nothing\nholdin' me back" },
+      { t: 173.49, text: "You take me places that tear\nup my reputation" },
+      { t: 176.83, text: "Manipulate my decisions" },
+      { t: 178.78, text: "Baby, there's nothing\nholdin' me back, oh-whoa" },
+      { t: 187.11, text: "There's nothing holdin' me back" },
+      { t: 189.46, text: "I feel so free when\nyou're with me, baby" },
+      { t: 194.55, text: "Baby, there's nothing\nholdin' me back" },
+    ];
+
+    const audio        = document.getElementById('song');
+    const lyricTextEl  = document.getElementById('lyric-text');
+    const verseNumEl   = document.getElementById('verse-num');
+    const timeCurrent  = document.getElementById('time-current');
+    const timeTotal    = document.getElementById('time-total');
+    const barFill      = document.getElementById('lyric-bar-fill');
+    const card         = document.getElementById('card');
+
+    let currentIdx = -1;
+
+    function fmt(s) {
+      const m   = Math.floor(s / 60);
+      const sec = Math.floor(s % 60);
+      return m + ':' + (sec < 10 ? '0' : '') + sec;
+    }
+
+    audio.addEventListener('timeupdate', () => {
+      const t   = audio.currentTime;
+      const dur = audio.duration || 1;
+
+      barFill.style.width      = (t / dur * 100) + '%';
+      timeCurrent.textContent  = fmt(t);
+
+      let idx = -1;
+      for (let i = 0; i < LRC.length; i++) {
+        if (t >= LRC[i].t) idx = i;
+        else break;
+      }
+
+      if (idx !== currentIdx && idx >= 0) {
+        currentIdx              = idx;
+        lyricTextEl.textContent = LRC[idx].text;
+        verseNumEl.textContent  = '// ' + String(idx + 1).padStart(2, '0');
+      }
+    });
+
+    audio.addEventListener('loadedmetadata', () => {
+      timeTotal.textContent = fmt(audio.duration);
+    });
+
+    audio.addEventListener('ended', () => {
+      flipThen(() => {
+        document.getElementById('view-lyric').style.display  = 'none';
+        document.getElementById('view-end').style.display    = 'flex';
+        document.getElementById('view-player').style.display = 'none';
+      });
+    });
+
+    // ── FLIP ─────────────────────────────────────────────────
+    function flipThen(callback) {
+      card.classList.add('flip-out');
+      setTimeout(() => {
+        callback();
+        card.classList.remove('flip-out');
+        card.classList.add('flip-in');
+        setTimeout(() => card.classList.remove('flip-in'), 420);
+      }, 420);
+    }
+
+    function showPlayer() {
+      audio.pause();
+      flipThen(() => {
+        document.getElementById('view-player').style.display = 'flex';
+        document.getElementById('view-lyric').style.display  = 'none';
+        document.getElementById('view-end').style.display    = 'none';
+      });
+    }
+
+    function showLyric() {
+      currentIdx       = -1;
+      audio.currentTime = 0;
+      flipThen(() => {
+        document.getElementById('view-player').style.display = 'none';
+        document.getElementById('view-lyric').style.display  = 'flex';
+        document.getElementById('view-end').style.display    = 'none';
+        lyricTextEl.textContent = '';
+        verseNumEl.textContent  = '// 01';
+        audio.play();
+      });
+    }
+
+    function restart() {
+      currentIdx        = -1;
+      audio.currentTime = 0;
+      document.getElementById('view-end').style.display   = 'none';
+      document.getElementById('view-lyric').style.display = 'flex';
+      lyricTextEl.textContent = '';
+      audio.play();
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') showPlayer();
+    });
+  </script>
+
+</body>
+</html>
